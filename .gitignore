@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js / build output
+.next/
+**/.next/
+out/
+**/out/
+dist/
+**/dist/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local databases
+*.db
+*.db-journal
+**/prisma/dev.db
+**/prisma/dev.db-journal
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test / coverage
+coverage/
+**/coverage/
+.nyc_output/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Graphify / local tooling
+graphify-out/
+**/graphify-out/
+
+# Temporary files
+tmp/
+temp/
+*.tmp

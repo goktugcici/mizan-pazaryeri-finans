@@ -1,0 +1,255 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String    @id @default(cuid())
+  name      String
+  type      String // SELLER | ACCOUNTANT_OFFICE
+  taxNo     String?
+  createdAt DateTime  @default(now())
+  users     User[]
+  companies Company[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String // SELLER_OWNER | ACCOUNTANT | STAFF
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model Company {
+  id                     String                  @id @default(cuid())
+  tenantId               String
+  tenant                 Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name                   String
+  taxNo                  String
+  eInvoiceStatus         String                  @default("ACTIVE") // ACTIVE | PASSIVE
+  createdAt              DateTime                @default(now())
+  products               Product[]
+  orders                 Order[]
+  invoices               Invoice[]
+  settlements            Settlement[]
+  bankTransactions       BankTransaction[]
+  documents              Document[]
+  taxPeriods             TaxPeriod[]
+  marketplaceConnections MarketplaceConnection[]
+
+  @@index([tenantId])
+}
+
+model Product {
+  id         String      @id @default(cuid())
+  companyId  String
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sku        String
+  name       String
+  category   String
+  costKurus  Int
+  vatRate    Int // 1 | 10 | 20
+  createdAt  DateTime    @default(now())
+  orderLines OrderLine[]
+
+  @@unique([companyId, sku])
+  @@index([companyId])
+}
+
+model MarketplaceConnection {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  marketplace String // TRENDYOL | HEPSIBURADA
+  status      String    @default("CONNECTED") // CONNECTED | ERROR | DISCONNECTED
+  lastSyncAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([companyId, marketplace])
+  @@index([companyId])
+}
+
+model Order {
+  id                     String                @id @default(cuid())
+  companyId              String
+  company                Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  marketplace            String // TRENDYOL | HEPSIBURADA
+  orderNo                String
+  orderedAt              DateTime
+  customerName           String
+  grossKurus             Int
+  status                 String // DELIVERED | RETURNED | CANCELLED
+  expectedCommissionRate Float                 @default(0.2)
+  expectedCargoKurus     Int                   @default(0)
+  expectedWithholdingRate Float                @default(0)
+  expectedOtherKurus     Int                   @default(0)
+  createdAt              DateTime              @default(now())
+  orderLines             OrderLine[]
+  returns                Return[]
+  invoice                Invoice?
+  settlementLines        SettlementLine[]
+  reconciliationMatches  ReconciliationMatch[]
+
+  @@unique([companyId, marketplace, orderNo])
+  @@index([companyId, orderedAt])
+  @@index([companyId, marketplace])
+}
+
+model OrderLine {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  quantity       Int
+  unitPriceKurus Int
+  discountKurus  Int     @default(0)
+  vatRate        Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Return {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amountKurus Int
+  reason      String
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model Settlement {
+  id          String           @id @default(cuid())
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  marketplace String
+  period      String // 2026-10
+  grossKurus  Int
+  netKurus    Int
+  status      String           @default("OPEN") // OPEN | RECONCILED
+  createdAt   DateTime         @default(now())
+  lines       SettlementLine[]
+
+  @@unique([companyId, marketplace, period])
+  @@index([companyId, period])
+}
+
+model SettlementLine {
+  id                    String                @id @default(cuid())
+  settlementId          String
+  settlement            Settlement            @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  orderId               String?
+  order                 Order?                @relation(fields: [orderId], references: [id])
+  type                  String // SALE | COMMISSION | CARGO | WITHHOLDING | RETURN | OTHER
+  amountKurus           Int
+  description           String
+  createdAt             DateTime              @default(now())
+  reconciliationMatches ReconciliationMatch[]
+
+  @@index([settlementId])
+  @@index([orderId])
+}
+
+model Invoice {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  orderId    String?  @unique
+  order      Order?   @relation(fields: [orderId], references: [id])
+  invoiceNo  String
+  type       String // E_FATURA | E_ARSIV
+  status     String   @default("SENT") // DRAFT | SENT | ACCEPTED | REJECTED | CANCELLED
+  issuedAt   DateTime
+  totalKurus Int
+  vatKurus   Int
+  pdfUrl     String?
+  createdAt  DateTime @default(now())
+
+  @@unique([companyId, invoiceNo])
+  @@index([companyId, issuedAt])
+}
+
+model BankTransaction {
+  id              String   @id @default(cuid())
+  companyId       String
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  transactionDate DateTime
+  amountKurus     Int // positive = inflow, negative = outflow
+  description     String
+  matched         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([companyId, transactionDate])
+}
+
+model Document {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  type       String // RECEIPT | INVOICE | BANK_STATEMENT | OTHER
+  status     String    @default("MISSING") // MISSING | UPLOADED | APPROVED
+  period     String
+  fileName   String?
+  uploadedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId, period])
+  @@index([status])
+}
+
+model TaxPeriod {
+  id               String   @id @default(cuid())
+  companyId        String
+  company          Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  period           String
+  vatOutKurus      Int
+  vatInKurus       Int
+  withholdingKurus Int
+  status           String   @default("OPEN") // OPEN | FILED
+  createdAt        DateTime @default(now())
+
+  @@unique([companyId, period])
+  @@index([companyId])
+}
+
+model ReconciliationMatch {
+  id               String         @id @default(cuid())
+  orderId          String
+  order            Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  settlementLineId String
+  settlementLine   SettlementLine @relation(fields: [settlementLineId], references: [id], onDelete: Cascade)
+  status           String // MATCHED | VARIANCE | MISSING_INVOICE | APPROVED
+  varianceKurus    Int            @default(0)
+  note             String?
+  createdAt        DateTime       @default(now())
+
+  @@unique([orderId, settlementLineId])
+  @@index([orderId])
+  @@index([status])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  String?
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
