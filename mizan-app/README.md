@@ -232,6 +232,24 @@ npm test
 
 > Not: CI’daki `ci.db` ve `server.log` git’e girmez (`*.db`, `*.log` ignore listesinde).
 
+### Dependabot
+
+[`.github/dependabot.yml`](../.github/dependabot.yml) haftalık bağımlılık güncellemesi açar.
+
+| Ayar | Değer |
+|---|---|
+| Zamanlama | Pazartesi 06:00 (Europe/Istanbul) |
+| npm dizini | `/mizan-app` |
+| GitHub Actions dizini | `/` |
+| Açık PR limiti | npm 5, actions 3 |
+| Cooldown | patch 2 gün, minor 5, major 14 (güvenlik yamaları hariç) |
+
+**Gruplama:** minor+patch güncellemeleri tek PR’da toplanır (`npm-production-minor-patch`, `npm-development-minor-patch`, `github-actions-all`). Güvenlik güncellemeleri ayrı grupta.
+
+**Bilinçli olarak kapatılan major’lar:** `prisma`, `@prisma/client`, `tailwindcss`, `typescript`. Bu dördü elle migration gerektiriyor — Tailwind 4 PostCSS plugin’i ayrı pakete taşıdı, Prisma 7 client/config yapısını değiştirdi, TypeScript 7 native derleyiciye geçti. İlk Dependabot turunda bu PR’lar açıldı ve CI build’i gerçekten kırdı; sonra `ignore` kuralı eklendi.
+
+> DİKKAT: `ignore` kuralı güvenlik güncellemelerini de kapsar. Bu paketlerde major gerektiren bir CVE çıkarsa Dependabot PR açmaz; `npm audit` ile manuel takip edilmeli.
+
 ---
 
 ## 8. Demo vs üretim
