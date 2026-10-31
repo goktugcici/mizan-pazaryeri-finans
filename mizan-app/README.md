@@ -239,6 +239,7 @@ npm test
 | Ayar | Değer |
 |---|---|
 | Zamanlama | Pazartesi 06:00 (Europe/Istanbul) |
+| setup-node sürümü | Node 24 (LTS Krypton) |
 | npm dizini | `/mizan-app` |
 | GitHub Actions dizini | `/` |
 | Açık PR limiti | npm 5, actions 3 |
@@ -246,7 +247,9 @@ npm test
 
 **Gruplama:** minor+patch güncellemeleri tek PR’da toplanır (`npm-production-minor-patch`, `npm-development-minor-patch`, `github-actions-all`). Güvenlik güncellemeleri ayrı grupta.
 
-**Bilinçli olarak kapatılan major’lar:** `prisma`, `@prisma/client`, `tailwindcss`, `typescript`. Bu dördü elle migration gerektiriyor — Tailwind 4 PostCSS plugin’i ayrı pakete taşıdı, Prisma 7 client/config yapısını değiştirdi, TypeScript 7 native derleyiciye geçti. İlk Dependabot turunda bu PR’lar açıldı ve CI build’i gerçekten kırdı; sonra `ignore` kuralı eklendi.
+**Bilinçli olarak kapatılan major’lar:** `prisma`, `@prisma/client`, `tailwindcss`, `typescript`, `@types/node`. Bunlar elle migration gerektiriyor — Tailwind 4 PostCSS plugin’i ayrı pakete taşıdı, Prisma 7 client/config yapısını değiştirdi, TypeScript 7 native derleyiciye geçti. İlk Dependabot turunda bu PR’lar açıldı ve CI build’i gerçekten kırdı; sonra `ignore` kuralı eklendi.
+
+`@types/node` ayrı bir gerekçeyle kapalı: tip tanımları **desteklenen en eski** Node sürümünü yansıtmalı. `@types/node` 26’ya çıkmak, Node 26’da var olup Node 24’te olmayan API’lerin derlemeden geçmesine ve production’da patlamasına yol açar. Proje `engines.node >= 24.0.0` ile sabitlendi, CI da Node 24 kullanıyor.
 
 > DİKKAT: `ignore` kuralı güvenlik güncellemelerini de kapsar. Bu paketlerde major gerektiren bir CVE çıkarsa Dependabot PR açmaz; `npm audit` ile manuel takip edilmeli.
 

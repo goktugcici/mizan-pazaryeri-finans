@@ -36,6 +36,10 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # @types/node, desteklenen EN ESKİ Node sürümünü yansıtmalı; runtime'ın
+      # önüne geçmemeli. Destek tabanı Node 24 olduğu için major bump kapalı.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       # Dependabot, dependency-type'ı zaten parantez içinde scope olarak ekliyor
       # (örn. "deps(deps-dev): ..."), bu yüzden prefix tekrarından kaçınıyoruz.
