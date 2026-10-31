@@ -1,0 +1,67 @@
+version: 2
+
+updates:
+  # --- npm bağımlılıkları (Next.js uygulaması) ---
+  - package-ecosystem: "npm"
+    directory: "/mizan-app"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Istanbul"
+    open-pull-requests-limit: 5
+    versioning-strategy: "increase"
+    # Yeni yayınlanan sürümleri hemen çekme: taze bozuk/kötü niyetli
+    # paketlere karşı bekleme süresi (güvenlik yamaları hariç).
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+      semver-minor-days: 5
+      semver-patch-days: 2
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "npm"
+    groups:
+      # Prod bağımlılıklarında minor + patch tek PR'da
+      npm-production-minor-patch:
+        applies-to: "version-updates"
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      # Dev bağımlılıklarında minor + patch tek PR'da
+      npm-development-minor-patch:
+        applies-to: "version-updates"
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+      # Güvenlik yamaları ayrı ve tek PR'da
+      npm-security:
+        applies-to: "security-updates"
+        patterns:
+          - "*"
+
+  # --- GitHub Actions sürümleri ---
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Istanbul"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    groups:
+      github-actions-all:
+        patterns:
+          - "*"
