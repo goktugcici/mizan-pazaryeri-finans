@@ -2,7 +2,7 @@
 
 **Tarih:** 26 Ekim 2026  
 **Kapsam:** Türkiye KOBİ ve mali müşavir muhasebe yazılımı pazarı; Paraşüt, Logo ve diğer rakipler; ürün, teknik mimari, iş modeli, finans ve yol haritası.  
-**Durum:** Araştırma ve karar dosyası. Kod geliştirme henüz başlamadı; önce doğrulama ve MVP kapsamı netleştirilmeli.
+**Durum:** Araştırma dosyası + çalışan MVP prototipi. Pazaryeri satıcısı ve mali müşavir akışları kodlandı; gerçek GİB/pazaryeri/banka entegrasyonları henüz yok.
 
 ---
 
@@ -24,6 +24,8 @@ Bu dosya, bu tezin pazar, rakip, müşteri, ürün, teknik, finansal ve risk kan
 - **Detay:** [`mizan-app/README.md`](mizan-app/README.md)
 
 MVP'de çalışan akışlar: pazaryeri siparişleri, komisyon/iade/kargo/stopaj mutabakatı, fatura kesme, eksik fatura kuyruğu, mali müşavir müşteri portalı, belge onayı, CSV dışa aktarma, rol bazlı giriş.
+
+**CI:** GitHub Actions ile her push/PR'da typecheck, 8 birim testi, production build ve `/api/health` smoke testi çalışır — [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ---
 
