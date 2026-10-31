@@ -196,7 +196,45 @@ node scripts/test-actions.mjs http://localhost:3000
 
 ---
 
-## 7. Demo vs üretim
+## 7. CI (GitHub Actions)
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) her `push` ve `pull request` (main) ile manuel tetiklemede çalışır.
+
+İki iş var:
+
+**1. `quality` — Typecheck & tests**
+- `npm ci` (lockfile’dan temiz kurulum)
+- `npx prisma generate`
+- `npm run typecheck`
+- `npm test`
+
+**2. `build` — Production build & smoke test** (`quality` başarılı olursa)
+- `npm ci`
+- `npx prisma db push` + `npm run db:seed` (CI’a özel `file:./ci.db`)
+- `npm run build` (`NODE_OPTIONS=--max-old-space-size=2048`)
+- `npm start -- -p 3123` ile sunucuyu ayağa kaldırıp `/api/health` 200 dönene kadar bekler (40 sn)
+- Başarısız olursa `server.log` artefakt olarak yüklenir
+
+Ortam değişkenleri workflow içinde tanımlıdır; repoda `.env` yoktur ve gerekmez:
+
+| Değişken | Değer |
+|---|---|
+| `DATABASE_URL` | `file:./ci.db` (yalnızca CI) |
+| `AUTH_SECRET` | CI’a özel sahte değer |
+| `NEXT_TELEMETRY_DISABLED` | `1` |
+
+Aynı kontrolleri lokalde çalıştırmak için:
+
+```bash
+npm run typecheck
+npm test
+```
+
+> Not: CI’daki `ci.db` ve `server.log` git’e girmez (`*.db`, `*.log` ignore listesinde).
+
+---
+
+## 8. Demo vs üretim
 
 | Alan | Demo | Üretim için sonraki adım |
 |---|---|---|
@@ -213,7 +251,7 @@ node scripts/test-actions.mjs http://localhost:3000
 
 ---
 
-## 8. Bilinen sınırlar
+## 9. Bilinen sınırlar
 
 - Seed verisi **36 Atlas siparişi + 12 mali müşavir müşterisi siparişi** içerir; gerçek pazaryeri API’si yoktur.
 - Fatura numarası üretimi demo amaçlıdır; GİB’e gönderim yapılmaz.
@@ -224,7 +262,7 @@ node scripts/test-actions.mjs http://localhost:3000
 
 ---
 
-## 9. Sonraki sprint önerisi
+## 10. Sonraki sprint önerisi
 
 1. **Auth sertleştirme:** Auth.js/NextAuth, MFA, e-posta doğrulama, şifre sıfırlama.
 2. **Gerçek e-belge entegrasyonu:** 3 entegratörle görüşme; white-label API sözleşmesi; e-Fatura/e-Arşiv testleri.
@@ -237,7 +275,7 @@ node scripts/test-actions.mjs http://localhost:3000
 
 ---
 
-## 10. Not
+## 11. Not
 
 Bu uygulama, `../README.md` ve `../arastirma/` altındaki araştırma dosyalarındaki **“e-ticaret satıcısı + mali müşavir”** tezini hayata geçiren ilk dikey dilimdir. Amaç, 6 ayda tam ürün değil; **kullanıcı akışını, veri modelini ve mutabakat değerini** doğrulamaktır.
 
