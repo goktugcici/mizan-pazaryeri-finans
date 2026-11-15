@@ -1,8 +1,10 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { PrismaClient } from "../prisma/generated/client";
+import { createPrismaClient } from "../src/lib/prisma-client";
 import { hash } from "bcryptjs";
 import { reconcileOrder } from "../src/lib/domain/reconciliation";
 
-const prisma = new PrismaClient();
+const prisma: PrismaClient = createPrismaClient();
 
 const now = new Date();
 

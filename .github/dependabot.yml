@@ -21,17 +21,13 @@ updates:
     # Major sürüm atlamaları elle migration gerektiriyor. CI'da doğrulandı:
     # - Tailwind 4: PostCSS plugin ayrı pakete taşındı (@tailwindcss/postcss),
     #   yapılandırma ve utility sınıfları değişti → build kırılıyor.
-    # - Prisma 7: client/CLI ve config dosyası değişiyor.
     # - TypeScript 7: native (Go) derleyici, ayrı doğrulama istiyor.
+    # Prisma 7 geçişi elle tamamlandı; artık ignore listesinde değil.
     # Bunlar bilinçli olarak kapatıldı; yükseltme ayrı bir iş olarak planlanacak.
     # DİKKAT: `ignore` güvenlik güncellemelerini de kapsar. Bu paketlerde
     # major gerektiren bir CVE çıkarsa Dependabot PR açmaz; güvenlik akışı
     # `npm audit` ile manuel kontrol edilmeli.
     ignore:
-      - dependency-name: "prisma"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@prisma/client"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"

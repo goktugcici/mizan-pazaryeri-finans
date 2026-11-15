@@ -77,8 +77,8 @@ jobs:
 
       - name: Prepare demo database
         run: |
-          npx prisma db push --skip-generate
-          npm run db:seed
+          npx prisma db push
+          npx prisma db seed
 
       - name: Build
         run: npm run build

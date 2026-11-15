@@ -1,7 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
 import { SignJWT } from "jose";
+import { createPrismaClient } from "../src/lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function main() {
   const email = process.argv[2];
@@ -13,9 +14,13 @@ async function main() {
     .setSubject(user.id)
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(new TextEncoder().encode("mizan-local-dev-secret-change-me"));
+    .sign(new TextEncoder().encode(process.env.AUTH_SECRET ?? "mizan-local-dev-secret-change-me"));
   console.log(token);
   await prisma.$disconnect();
 }
 
-main();
+main().catch(async (error) => {
+  console.error(error);
+  await prisma.$disconnect();
+  process.exit(1);
+});

@@ -1,10 +1,12 @@
+// Prisma 7: `prisma-client` üretecisi, üretilen istemciyi node_modules dışına yazar
+// ve `output` alanı zorunludur. Bağlantı URL'i prisma.config.ts içinde tanımlanır.
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "./generated"
 }
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
 model Tenant {

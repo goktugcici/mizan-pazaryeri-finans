@@ -1,6 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { createPrismaClient } from "../src/lib/prisma-client";
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function main() {
   console.log("orders", await prisma.order.count());
@@ -14,7 +15,7 @@ async function main() {
   const flagged = await prisma.reconciliationMatch.findMany({
     where: { status: { not: "MATCHED" } },
     include: { order: true },
-    take: 10,
+    take: 5,
   });
   console.log(
     flagged.map((item) => ({
@@ -27,4 +28,8 @@ async function main() {
   await prisma.$disconnect();
 }
 
-main();
+main().catch(async (error) => {
+  console.error(error);
+  await prisma.$disconnect();
+  process.exit(1);
+});

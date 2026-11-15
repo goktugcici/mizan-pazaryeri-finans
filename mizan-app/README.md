@@ -17,7 +17,7 @@ npm install
 Copy-Item .env.example .env
 
 npx prisma db push
-npm run db:seed
+npx prisma db seed
 npm run dev
 ```
 
@@ -58,7 +58,7 @@ Giriş ekranındaki **“Satıcı demo”** ve **“Mali müşavir demo”** but
 
 ### Altyapı
 
-- SQLite + Prisma veri modeli (üretimde PostgreSQL’e geçilebilir).
+- SQLite + Prisma 7 veri modeli (üretimde PostgreSQL’e geçilebilir).
 - JWT tabanlı oturum (HttpOnly cookie), rol bazlı erişim.
 - Sunucu taraflı `proxy.ts` ile korumalı rotalar.
 - Mutabakat motoru ve birim testleri (8 test).
@@ -91,8 +91,10 @@ Giriş ekranındaki **“Satıcı demo”** ve **“Mali müşavir demo”** but
 
 ```
 mizan-app/
+├─ prisma.config.ts          # Prisma 7 yapılandırması (şema yolu, seed, DATABASE_URL)
 ├─ prisma/
 │  ├─ schema.prisma          # Tenant, Company, Order, Settlement, Invoice, Document...
+│  ├─ generated/             # `prisma generate` çıktısı (git'e girmez)
 │  └─ seed.ts                # Gerçekçi demo verisi (48 sipariş, 6 settlement, 11 belge)
 ├─ src/
 │  ├─ app/
@@ -114,7 +116,8 @@ mizan-app/
 │  │  │  ├─ metrics.ts        # Dashboard metrikleri
 │  │  │  └─ reconciliation.test.ts
 │  │  ├─ auth.ts
-│  │  ├─ db.ts
+│  │  ├─ prisma-client.ts    # Prisma 7 istemci fabrikası (adapter)
+│  │  ├─ db.ts               # Uygulama geneli singleton
 │  │  ├─ queries.ts
 │  │  ├─ money.ts
 │  │  ├─ constants.ts
@@ -124,7 +127,7 @@ mizan-app/
 │  ├─ check.ts               # Seed sonrası hızlı veri kontrolü
 │  ├─ make-token.ts          # Lokal test için JWT üretir
 │  ├─ test-login.mjs         # Login smoke test
-│  └─ test-actions.mjs       # Fatura/onay/senkron smoke test
+│  └─ test-actions.ts        # Fatura/onay/senkron smoke test
 └─ vitest.config.mts
 ```
 
@@ -178,8 +181,9 @@ npm test
 | `npm run typecheck` | TypeScript kontrolü |
 | `npm test` | Vitest birim testleri |
 | `npm run db:push` | Prisma şemasını SQLite’a uygula |
-| `npm run db:seed` | Demo verisini yükle |
+| `npm run db:seed` | Demo verisini yükle (`prisma db seed`) |
 | `npm run db:reset` | Veritabanını sıfırla + seed |
+| `npm run db:studio` | Prisma Studio (veriyi görsel incele) |
 
 > Bellek kısıtlı bir makinede build “JavaScript heap out of memory” verirse:
 > PowerShell: `$env:NODE_OPTIONS="--max-old-space-size=2048"; npm run build`
@@ -189,10 +193,10 @@ Smoke testleri (dev sunucusu açıkken):
 ```bash
 npx tsx scripts/check.ts
 node scripts/test-login.mjs http://localhost:3000 owner@atlas.demo demo1234
-node scripts/test-actions.mjs http://localhost:3000
+npx tsx scripts/test-actions.ts http://localhost:3000
 ```
 
-> `test-actions.mjs` demo verisini değiştirir (fatura/onay). Sonrasında `npm run db:seed` ile sıfırlayın.
+> `test-actions.ts` demo verisini değiştirir (fatura/onay). Sonrasında `npm run db:seed` ile sıfırlayın.
 
 ---
 
@@ -210,7 +214,7 @@ node scripts/test-actions.mjs http://localhost:3000
 
 **2. `build` — Production build & smoke test** (`quality` başarılı olursa)
 - `npm ci`
-- `npx prisma db push` + `npm run db:seed` (CI’a özel `file:./ci.db`)
+- `npx prisma db push` + `npx prisma db seed` (CI’a özel `file:./ci.db`)
 - `npm run build` (`NODE_OPTIONS=--max-old-space-size=2048`)
 - `npm start -- -p 3123` ile sunucuyu ayağa kaldırıp `/api/health` 200 dönene kadar bekler (40 sn)
 - Başarısız olursa `server.log` artefakt olarak yüklenir
@@ -247,7 +251,9 @@ npm test
 
 **Gruplama:** minor+patch güncellemeleri tek PR’da toplanır (`npm-production-minor-patch`, `npm-development-minor-patch`, `github-actions-all`). Güvenlik güncellemeleri ayrı grupta.
 
-**Bilinçli olarak kapatılan major’lar:** `prisma`, `@prisma/client`, `tailwindcss`, `typescript`, `@types/node`. Bunlar elle migration gerektiriyor — Tailwind 4 PostCSS plugin’i ayrı pakete taşıdı, Prisma 7 client/config yapısını değiştirdi, TypeScript 7 native derleyiciye geçti. İlk Dependabot turunda bu PR’lar açıldı ve CI build’i gerçekten kırdı; sonra `ignore` kuralı eklendi.
+**Bilinçli olarak kapatılan major’lar:** `tailwindcss`, `typescript`, `@types/node`. Bunlar elle migration gerektiriyor — Tailwind 4 PostCSS plugin’i ayrı pakete taşıdı, TypeScript 7 native derleyiciye geçti. İlk Dependabot turunda bu PR’lar açıldı ve CI build’i gerçekten kırdı; sonra `ignore` kuralı eklendi.
+
+> Prisma 7’ye geçiş elle yapıldı (bkz. bölüm 12 “Prisma 7 geçiş notu”); `prisma` ve `@prisma/client` artık ignore listesinde değil, normal akışta güncelleniyor.
 
 `@types/node` ayrı bir gerekçeyle kapalı: tip tanımları **desteklenen en eski** Node sürümünü yansıtmalı. `@types/node` 26’ya çıkmak, Node 26’da var olup Node 24’te olmayan API’lerin derlemeden geçmesine ve production’da patlamasına yol açar. Proje `engines.node >= 24.0.0` ile sabitlendi, CI da Node 24 kullanıyor.
 
@@ -296,7 +302,40 @@ npm test
 
 ---
 
-## 11. Not
+## 12. Prisma 7 geçiş notu
+
+Prisma 6 → 7 geçişi elle yapıldı (`6.19.3` → `7.10.1`). Getirdiği 3 high advisory (`deepmerge-ts` üzerinden) bu geçişle kapandı: `npm audit` artık **0 açık** raporluyor.
+
+Yapısal değişiklikler:
+
+| Konu | Prisma 6 | Prisma 7 |
+|---|---|---|
+| Üretici | `prisma-client-js` | `prisma-client` (Rust'suz) |
+| `output` alanı | isteğe bağlı | **zorunlu** (`prisma/generated`) |
+| İstemci importu | `@prisma/client` | `prisma/generated/client` |
+| Bağlantı | Şemadaki `url` | `prisma.config.ts` + driver adapter |
+| SQLite adapter | yok | `@prisma/adapter-better-sqlite3` |
+| `.env` yükleme | otomatik | açık `dotenv/config` |
+| Seed | `package.json#prisma` | `prisma.config.ts` → `migrations.seed` |
+| `db push --skip-generate` | var | **kaldırıldı** |
+| `db push` sonrası generate | otomatik | **elle** |
+
+Bu repodaki karşılıkları:
+
+- `prisma.config.ts` — şema yolu, seed komutu ve `DATABASE_URL`.
+- `prisma/schema.prisma` — `generator client { provider = "prisma-client" output = "./generated" }`, datasource'ta `url` yok.
+- `src/lib/prisma-client.ts` — `PrismaBetterSqlite3` adapter'ıyla istemci fabrikası.
+- `src/lib/db.ts` — uygulama genelinde tek istemci (hot-reload koruması).
+- `prisma/generated/` — üretilen istemci, **git'e girmez** (`.gitignore`).
+- `npm run db:seed` → `prisma db seed` (Prisma 7 seed akışı).
+
+> Dikkat: `prisma db push` artık istemciyi üretmiyor. Şema değiştirdikten sonra `npx prisma generate` çalıştırın; `npm run build` bunu zaten yapıyor.
+
+> Dikkat: `prisma db push --force-reset` veritabanını geri dönüşsüz siler. Prisma CLI bunu ajanlar için onay kapısına bağlıyor; üretimde asla çalıştırılmamalı.
+
+---
+
+## 13. Not
 
 Bu uygulama, `../README.md` ve `../arastirma/` altındaki araştırma dosyalarındaki **“e-ticaret satıcısı + mali müşavir”** tezini hayata geçiren ilk dikey dilimdir. Amaç, 6 ayda tam ürün değil; **kullanıcı akışını, veri modelini ve mutabakat değerini** doğrulamaktır.
 
