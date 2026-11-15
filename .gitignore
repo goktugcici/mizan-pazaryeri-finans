@@ -36,6 +36,17 @@ coverage/
 **/coverage/
 .nyc_output/
 
+# Playwright
+test-results/
+**/test-results/
+playwright-report/
+**/playwright-report/
+blob-report/
+**/blob-report/
+.playwright/
+e2e.db
+e2e.db-journal
+
 # OS / editor
 .DS_Store
 Thumbs.db

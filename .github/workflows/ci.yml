@@ -109,3 +109,126 @@ jobs:
           path: mizan-app/server.log
           if-no-files-found: ignore
           retention-days: 3
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    needs: quality
+
+    env:
+      # E2E kendi disposable veritabanını (`e2e.db`) global setup içinde kurar.
+      DATABASE_URL: "file:./e2e.db"
+      AUTH_SECRET: "e2e-only-secret-not-used-in-production"
+      NEXT_TELEMETRY_DISABLED: "1"
+      # CI'da webServer yeniden kullanılmaz; her job temiz başlar.
+      CI: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mizan-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Ensure previous e2e database is absent
+        run: rm -f e2e.db e2e.db-journal e2e.db-wal e2e.db-shm
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: "--max-old-space-size=2048"
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            mizan-app/playwright-report
+            mizan-app/test-results
+          if-no-files-found: ignore
+          retention-days: 5
+
+  postgres:
+    name: PostgreSQL parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: quality
+
+    # Üretim hedefi PostgreSQL. Şema ve seed'in orada da çalıştığını doğrular.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mizan
+          POSTGRES_PASSWORD: mizan
+          POSTGRES_DB: mizan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mizan -d mizan_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: "postgresql://mizan:mizan@127.0.0.1:5432/mizan_test?schema=public"
+      PRISMA_SCHEMA_PATH: "prisma/schema.postgres.prisma"
+      AUTH_SECRET: "ci-only-secret-not-used-in-production"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mizan-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate PostgreSQL schema
+        run: node scripts/pg-schema.mjs
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Push schema to PostgreSQL
+        run: npx prisma db push
+
+      - name: Seed PostgreSQL
+        run: npx prisma db seed
+
+      - name: Verify seeded data
+        run: npx tsx scripts/check.ts
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          NODE_OPTIONS: "--max-old-space-size=2048"
+
+

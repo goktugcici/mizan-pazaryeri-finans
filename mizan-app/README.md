@@ -107,7 +107,7 @@ mizan-app/
 │  │  ├─ dashboard/          # Satıcı ve mali müşavir dashboardları
 │  │  ├─ ui.tsx              # Card, Badge, StatCard, PageHeader...
 │  │  ├─ sidebar.tsx
-│  │  ├─ app-shell.tsx
+│  ├─ app-shell.tsx
 │  │  └─ status-badge.tsx
 │  ├─ lib/
 │  │  ├─ actions/            # Server actions (fatura, mutabakat, belge, entegrasyon, auth)
@@ -126,8 +126,17 @@ mizan-app/
 ├─ scripts/
 │  ├─ check.ts               # Seed sonrası hızlı veri kontrolü
 │  ├─ make-token.ts          # Lokal test için JWT üretir
+│  ├─ pg-schema.mjs          # PostgreSQL şeması üretir (CI parity)
 │  ├─ test-login.mjs         # Login smoke test
 │  └─ test-actions.ts        # Fatura/onay/senkron smoke test
+├─ e2e/                      # Playwright testleri
+│  ├─ helpers.ts             # login/menü yardımcıları
+│  ├─ global-setup.ts        # e2e.db kurulumu + seed
+│  ├─ auth.spec.ts           # Giriş, çıkış, korumalı rota
+│  ├─ seller.spec.ts         # Satıcı paneli (salt okuma)
+│  ├─ accountant.spec.ts     # Mali müşavir portalı (salt okuma)
+│  └─ workflow.spec.ts       # Yazma akışları (fatura/onay/belge)
+├─ playwright.config.ts
 └─ vitest.config.mts
 ```
 
@@ -204,37 +213,46 @@ npx tsx scripts/test-actions.ts http://localhost:3000
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) her `push` ve `pull request` (main) ile manuel tetiklemede çalışır.
 
-İki iş var:
+Üç iş var (`e2e` ve `build` paralel, ikisi de `quality` sonrası):
 
 **1. `quality` — Typecheck & tests**
 - `npm ci` (lockfile’dan temiz kurulum)
 - `npx prisma generate`
 - `npm run typecheck`
-- `npm test`
+- `npm test` (Vitest birim testleri)
 
-**2. `build` — Production build & smoke test** (`quality` başarılı olursa)
+**2. `build` — Production build & smoke test**
 - `npm ci`
 - `npx prisma db push` + `npx prisma db seed` (CI’a özel `file:./ci.db`)
 - `npm run build` (`NODE_OPTIONS=--max-old-space-size=2048`)
 - `npm start -- -p 3123` ile sunucuyu ayağa kaldırıp `/api/health` 200 dönene kadar bekler (40 sn)
 - Başarısız olursa `server.log` artefakt olarak yüklenir
 
+**3. `e2e` — Playwright (25 test)**
+- `npm ci` + `npx prisma generate`
+- `npm run build`
+- `npx playwright install --with-deps chromium`
+- `npm run test:e2e` (global setup `e2e.db`’yi sıfırdan kurar ve seed eder)
+- Başarısız olursa `playwright-report` + `test-results` (trace, screenshot, video) artefakt olarak yüklenir
+
 Ortam değişkenleri workflow içinde tanımlıdır; repoda `.env` yoktur ve gerekmez:
 
 | Değişken | Değer |
 |---|---|
-| `DATABASE_URL` | `file:./ci.db` (yalnızca CI) |
+| `DATABASE_URL` | `file:./ci.db` (build), `file:./e2e.db` (e2e) |
 | `AUTH_SECRET` | CI’a özel sahte değer |
 | `NEXT_TELEMETRY_DISABLED` | `1` |
+| `CI` | `1` (e2e job’unda; retry ve rapor formatını belirler) |
 
 Aynı kontrolleri lokalde çalıştırmak için:
 
 ```bash
 npm run typecheck
 npm test
+npm run test:e2e          # Playwright; build gerektirir
 ```
 
-> Not: CI’daki `ci.db` ve `server.log` git’e girmez (`*.db`, `*.log` ignore listesinde).
+> Not: `ci.db`, `e2e.db`, `server.log`, `test-results/` ve `playwright-report/` git’e girmez (ignore listesinde).
 
 ### Dependabot
 
@@ -298,11 +316,92 @@ npm test
 5. **AI:** Fiş/fatura OCR; güven eşiği ve insan onayı; Türkçe değerlendirme seti.
 6. **Billing:** iyzico/PayTR abonelik; 14 gün deneme; dunning.
 7. **KVKK/hukuk:** VERBIS, aydınlatma, veri işleyen sözleşmeleri, saklama politikası.
-8. **E2E test:** Playwright ile login → fatura → mutabakat → CSV akışı.
+8. **Migrate geçişi:** `db push` yerine `prisma migrate dev/deploy` + sürümlü migration dosyaları.
 
 ---
 
-## 12. Prisma 7 geçiş notu
+## 11. Veritabanı: SQLite ve PostgreSQL
+
+Kod tabanı **iki veritabanını da** destekler; hangisinin kullanılacağı `DATABASE_URL`
+şemasından otomatik seçilir:
+
+| `DATABASE_URL` | Adapter | Kullanım |
+|---|---|---|
+| `file:./dev.db` | `@prisma/adapter-better-sqlite3` | Yerel geliştirme, E2E, hızlı demo |
+| `postgresql://…` | `@prisma/adapter-pg` (`pg`) | Üretim hedefi, CI parity işi |
+
+Seçim `src/lib/prisma-client.ts` içinde yapılır; uygulama kodu tek `prisma` nesnesi görür.
+
+### PostgreSQL ile çalıştırma
+
+Prisma şemasındaki `provider` derleme zamanında sabittir, bu yüzden PostgreSQL için
+ayrı bir şema üretilir:
+
+```bash
+node scripts/pg-schema.mjs                       # prisma/schema.postgres.prisma üretir
+export DATABASE_URL="postgresql://user:pass@host:5432/mizan?schema=public"
+export PRISMA_SCHEMA_PATH="prisma/schema.postgres.prisma"
+
+npx prisma db push
+npx prisma generate
+npx prisma db seed
+npm run dev
+```
+
+PowerShell karşılığı:
+
+```powershell
+node scripts\pg-schema.mjs
+$env:DATABASE_URL="postgresql://user:pass@host:5432/mizan?schema=public"
+$env:PRISMA_SCHEMA_PATH="prisma/schema.postgres.prisma"
+npx prisma db push; npx prisma generate; npx prisma db seed
+```
+
+> **SSL notu:** Prisma 7 `node-pg` kullandığı için sertifika doğrulaması artık katı.
+> Yönetilen sağlayıcılarda doğru CA sertifikası kullanın. `PGSSLMODE=no-verify`
+> yalnızca geçici teşhis içindir, üretimde kullanılmamalıdır.
+
+> **Model uyumu:** Şema bilinçli olarak taşınabilir tiplerle yazıldı (`Int`, `String`,
+> `DateTime`, ilişkiler). PostgreSQL'e özgü `Decimal`, `Json`, `enum` veya dizi
+> eklenirse `scripts/pg-schema.mjs` tür eşlemesi de güncellenmelidir.
+
+### Doğrulama durumu
+
+PostgreSQL yolu **gerçek bir PostgreSQL 17 veritabanına** karşı uçtan uca çalıştırıldı:
+`db push` → `db seed` (48 sipariş, 38 fatura, 11 belge) → `scripts/check.ts` ile veri
+okuma doğrulandı. Aynı akış CI'da `postgres` işi olarak tekrarlanır.
+
+---
+
+## 12. E2E testleri (Playwright)
+
+`e2e/` altında 25 test var; production build'e karşı gerçek tarayıcıda çalışır.
+
+| Dosya | Kapsam | Veri |
+|---|---|---|
+| `auth.spec.ts` | Landing, hatalı giriş, satıcı/müşavir girişi, korumalı rota, çıkış | Okuma |
+| `seller.spec.ts` | 5 satıcı sayfası, metrik kartları, filtreler, sipariş detayı, CSV | Okuma |
+| `accountant.spec.ts` | Müşteri listesi, müşteri detayı, belgeler, CSV, yetki sınırı | Okuma |
+| `workflow.spec.ts` | Fatura kesme, fark onaylama, toplu fatura, belge onaylama | **Yazma** |
+
+Çalıştırma:
+
+```bash
+npm run build        # Playwright `next start` kullanır
+npm run test:e2e     # tümü
+npm run test:e2e:ui  # interaktif
+```
+
+Tasarım kararları:
+
+- **Ayrı veritabanı:** `global-setup.ts` her çalıştırmada `e2e.db`'yi silip yeniden kurar ve seed eder. `dev.db` kirlenmez.
+- **Seri çalışma:** Tek worker; yazma testleri paylaşılan SQLite dosyasını bozmasın.
+- **Alfabetik sıra:** `workflow.spec.ts` en sonda çalışır, okuma testlerini etkilemez.
+- **Hata artefaktları:** Trace, screenshot ve video yalnızca başarısız testte saklanır.
+
+---
+
+## 13. Prisma 7 geçiş notu
 
 Prisma 6 → 7 geçişi elle yapıldı (`6.19.3` → `7.10.1`). Getirdiği 3 high advisory (`deepmerge-ts` üzerinden) bu geçişle kapandı: `npm audit` artık **0 açık** raporluyor.
 
@@ -322,20 +421,23 @@ Yapısal değişiklikler:
 
 Bu repodaki karşılıkları:
 
-- `prisma.config.ts` — şema yolu, seed komutu ve `DATABASE_URL`.
+- `prisma.config.ts` — şema yolu, seed komutu ve `DATABASE_URL` (`PRISMA_SCHEMA_PATH` ile PostgreSQL şemasına yönlendirilebilir).
 - `prisma/schema.prisma` — `generator client { provider = "prisma-client" output = "./generated" }`, datasource'ta `url` yok.
-- `src/lib/prisma-client.ts` — `PrismaBetterSqlite3` adapter'ıyla istemci fabrikası.
+- `src/lib/prisma-client.ts` — `DATABASE_URL` şemasına göre SQLite veya PostgreSQL adapter'ı seçen istemci fabrikası.
 - `src/lib/db.ts` — uygulama genelinde tek istemci (hot-reload koruması).
 - `prisma/generated/` — üretilen istemci, **git'e girmez** (`.gitignore`).
+- `scripts/pg-schema.mjs` — CI/PostgreSQL için ayrı şema üretir.
 - `npm run db:seed` → `prisma db seed` (Prisma 7 seed akışı).
 
 > Dikkat: `prisma db push` artık istemciyi üretmiyor. Şema değiştirdikten sonra `npx prisma generate` çalıştırın; `npm run build` bunu zaten yapıyor.
+
+> Dikkat: PostgreSQL şeması SQLite şemasıyla aynı model tanımlarını kullanır. Ayrı bir `prisma/schema.postgres.prisma` dosyasını elle düzenlemeyin; `node scripts/pg-schema.mjs` her seferinde yeniden üretir.
 
 > Dikkat: `prisma db push --force-reset` veritabanını geri dönüşsüz siler. Prisma CLI bunu ajanlar için onay kapısına bağlıyor; üretimde asla çalıştırılmamalı.
 
 ---
 
-## 13. Not
+## 14. Not
 
 Bu uygulama, `../README.md` ve `../arastirma/` altındaki araştırma dosyalarındaki **“e-ticaret satıcısı + mali müşavir”** tezini hayata geçiren ilk dikey dilimdir. Amaç, 6 ayda tam ürün değil; **kullanıcı akışını, veri modelini ve mutabakat değerini** doğrulamaktır.
 

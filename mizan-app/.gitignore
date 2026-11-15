@@ -9,5 +9,13 @@ prisma/dev.db
 prisma/dev.db-journal
 # Prisma 7 istemcisi `prisma generate` ile üretilir; kaynak değil çıktıdır.
 prisma/generated
+# CI için üretilen PostgreSQL şeması (kaynak: prisma/schema.prisma)
+prisma/schema.postgres.prisma
+# Playwright çıktıları ve E2E veritabanı
+test-results
+playwright-report
+blob-report
+e2e.db
+e2e.db-journal
 *.log
 .DS_Store
