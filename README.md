@@ -4,6 +4,16 @@
 **Kapsam:** Türkiye KOBİ ve mali müşavir muhasebe yazılımı pazarı; Paraşüt, Logo ve diğer rakipler; ürün, teknik mimari, iş modeli, finans ve yol haritası.  
 **Durum:** Araştırma dosyası + çalışan MVP prototipi. Pazaryeri satıcısı ve mali müşavir akışları kodlandı; gerçek GİB/pazaryeri/banka entegrasyonları henüz yok.
 
+## 📸 Uygulama Tanıtımı & Çalışan MVP Ekranları
+
+> **Teknoloji Yığını:** Next.js 16 (App Router) · TypeScript · Prisma 7 (SQLite / PostgreSQL) · Tailwind CSS · HttpOnly JWT · Vitest (8 Birim Testi) · Playwright E2E (25 Test) · GitHub Actions CI
+
+![Mizan Pazaryeri Finans Demo](docs/screenshots/mizan_demo.gif)
+
+| Satıcı Genel Bakış | Sipariş & Hakediş Mutabakatı | Mali Müşavir Müşteri Portalı |
+| :---: | :---: | :---: |
+| ![Dashboard](docs/screenshots/mizan_dashboard.png) | ![Orders](docs/screenshots/mizan_orders.png) | ![Accountant](docs/screenshots/mizan_accountant.png) |
+
 ---
 
 ## Tek cümlelik tez
@@ -94,3 +104,4 @@ MVP'de çalışan akışlar: pazaryeri siparişleri, komisyon/iade/kargo/stopaj 
 ---
 
 *Bu dosya bir yatırım tavsiyesi veya hukuki görüş değildir. Sayılar ve varsayımlar, dosyanın sonundaki kaynakça ve varsayım ekleriyle birlikte okunmalıdır.*
+
