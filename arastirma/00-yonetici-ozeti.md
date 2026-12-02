@@ -1,7 +1,7 @@
 # 00 — Yönetici Özeti
 
 **Tarih:** 26 Ekim 2026  
-**Karar sorusu:** Türkiye'de Paraşüt/Logo benzeri bir muhasebe platformu kurmak stratejik olarak mantıklı mı; mantıklıysa hangi müşteri, ürün ve iş modeliyle?
+**Karar sorusu:** Türkiye'de e-ticaret odaklı yeni nesil bir finansal işletim sistemi kurmak stratejik olarak mantıklı mı; mantıklıysa hangi müşteri, ürün ve iş modeliyle?
 
 ---
 
@@ -9,7 +9,7 @@
 
 ### Yapılmaması gereken
 
-- **"Daha ucuz Paraşüt" veya "daha güzel Logo" kopyası çıkarmak.** İki rakip de ölçek, marka, mali müşavir ağı ve fiyat avantajına sahip. Logo İşbaşı yılda 5.550 TL'den, KolayBi 10.800 TL'ye sınırsız e-fatura kontörüyle başlıyor. Burada fiyatla kazanmak intihar.
+- **Mevcut genel ön muhasebe ürünlerinin ucuz bir kopyasını çıkarmak.** Yerleşik oyuncular ölçek, marka, mali müşavir ağı ve fiyat avantajına sahip. Burada salt fiyatla kazanmak mümkün değil.
 - **İlk yılda genel muhasebe, bordro, tam ERP veya kendi Özel Entegratör lisansını yapmak.** Bunlar yüksek capex, sertifikasyon ve operasyon yükü getirir; ürün-pazar uyumundan önce yapılmamalı.
 - **"Tüm KOBİ'ler" diye geniş bir hedef kitle seçmek.** Bu, satış mesajını ve ürünü bulanıklaştırır; destek maliyetini patlatır.
 
@@ -21,7 +21,7 @@
 
 > "Pazaryerinde ne kazandığını, ne kadar vergi ödeyeceğini ve paranın ne zaman geleceğini tek ekranda gör. Faturaların otomatik kesilsin; muhasebecinle aynı veri üzerinde çalış."
 
-Bu, Paraşüt/Logo'nun ana ürününe göre daha dar ama daha acılı bir problem. Satıcı için komisyon, iade, kargo, stopaj ve hakediş mutabakatı doğrudan kârı etkiliyor; yanlış yapıldığında ceza veya nakit sıkışması doğuruyor. Mali müşavir için ise belge toplama ve tekrar eden veri girişi, her ay tekrarlayan bir işkence.
+Bu, geleneksel genel ön muhasebe yazılımlarının ana ürününe göre daha dar ama daha acılı bir problem. Satıcı için komisyon, iade, kargo, stopaj ve hakediş mutabakatı doğrudan kârı etkiliyor; yanlış yapıldığında ceza veya nakit sıkışması doğuruyor. Mali müşavir için ise belge toplama ve tekrar eden veri girişi, her ay tekrarlayan bir işkence.
 
 ---
 
@@ -203,6 +203,6 @@ Ek gelir: e-belge kontörü (geçiş + %20-30 marj), ek şirket, ek pazaryeri, A
 
 ## 9. Sonuç
 
-Türkiye'de muhasebe yazılımı pazarı büyük, zorunlu ve büyümeye devam ediyor; ancak kopya ürünle kazanılamayacak kadar rekabetçi. Kazanma ihtimali en yüksek strateji, **e-ticaret satıcısının finansal operasyonlarını otomatikleştiren, mali müşavirle köprü kuran ve AI'ı mutabakat/karar katmanında kullanan** bir ürünle girmek. Bu, hem yüksek ödeme isteği olan bir müşteriye hitap eder hem de Paraşüt/Logo'nun genelci yapısının derinleşemediği bir boşluğu hedefler.
+Türkiye'de muhasebe yazılımı pazarı büyük, zorunlu ve büyümeye devam ediyor; ancak kopya ürünle kazanılamayacak kadar rekabetçi. Kazanma ihtimali en yüksek strateji, **e-ticaret satıcısının finansal operasyonlarını otomatikleştiren, mali müşavirle köprü kuran ve AI'ı mutabakat/karar katmanında kullanan** bir ürünle girmek. Bu, hem yüksek ödeme isteği olan bir müşteriye hitap eder hem de genelci yazılımların derinleşemediği bir boşluğu hedefler.
 
 **İlk adım:** 30 müşteri görüşmesi + 5 tasarım ortağı + entegratör/pazaryeri/banka API görüşmeleri. Kod, bu doğrulamadan sonra.

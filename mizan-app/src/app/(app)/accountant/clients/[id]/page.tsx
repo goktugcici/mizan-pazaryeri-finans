@@ -210,8 +210,8 @@ export default async function AccountantClientPage({
       </Card>
 
       <p className="mt-3 text-[10px] text-ink-400">
-        Demo notu: CSV indirme çalışır; gerçek Luca/Zirve/Logo/Uyumsoft API aktarımı sonraki sprintte
-        eklenecek.
+        Demo notu: CSV indirme çalışır; harici muhasebe yazılımlarına gerçek API aktarımı sonraki
+        sprintte eklenecek.
       </p>
     </div>
   );

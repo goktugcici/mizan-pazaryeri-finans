@@ -286,7 +286,7 @@ npm run test:e2e          # Playwright; build gerektirir
 | GİB e-Fatura/e-Arşiv | Seed + “SENT” durumu | Lisanslı Özel Entegratör API’si (white-label) |
 | Trendyol/Hepsiburada | Seed verisi | Resmi API başvurusu + adaptörler |
 | Banka | CSV/demo hareketler | Kobaküs/Finberg açık bankacılık |
-| Muhasebe yazılımı | CSV dışa aktarma | Luca/Zirve/Logo/Uyumsoft API/CSV şablonları |
+| Muhasebe yazılımı | CSV dışa aktarma | Harici muhasebe yazılımı API/CSV şablonları |
 | Auth | Demo JWT + e-posta/şifre | Auth.js/NextAuth + MFA + SSO |
 | Ödeme | Yok | iyzico/PayTR abonelik + dunning |
 | AI/OCR | Yok | Fiş/fatura OCR + sınıflandırma + insan onayı |

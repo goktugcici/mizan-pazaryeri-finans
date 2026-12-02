@@ -198,7 +198,7 @@ export function AccountantDashboard({ data }: { data: AccountantDashboardData })
             <p className="text-xs font-bold text-teal-900">Mizan nasıl çalışıyor?</p>
             <p className="mt-1 text-[11px] leading-relaxed text-teal-800/80">
               Bu demo, mali müşavirin müşteri belgelerini tek ekrandan takip etmesini ve onaylamasını
-              gösterir. Gerçek sürümde Luca, Zirve, Logo ve Uyumsoft&apos;a CSV/API aktarımı; e-Defter
+              gösterir. Gerçek sürümde harici muhasebe yazılımlarına CSV/API aktarımı; e-Defter
               partneriyle berat takibi eklenecek.
             </p>
           </div>

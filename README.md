@@ -1,7 +1,7 @@
-# Proje Mizan — Paraşüt/Logo Benzeri Muhasebe Platformu için Araştırma ve Strateji Dosyası
+# Proje Mizan — Pazaryeri Satıcıları ve Mali Müşavirler İçin Finansal İşletim Sistemi
 
 **Tarih:** 26 Ekim 2026  
-**Kapsam:** Türkiye KOBİ ve mali müşavir muhasebe yazılımı pazarı; Paraşüt, Logo ve diğer rakipler; ürün, teknik mimari, iş modeli, finans ve yol haritası.  
+**Kapsam:** Türkiye e-ticaret, KOBİ ve mali müşavir finansal yazılımı pazarı; sektör analizi, ürün, teknik mimari, iş modeli, finans ve yol haritası.  
 **Durum:** Araştırma dosyası + çalışan MVP prototipi. Pazaryeri satıcısı ve mali müşavir akışları kodlandı; gerçek GİB/pazaryeri/banka entegrasyonları henüz yok.
 
 ## 📸 Uygulama Tanıtımı & Çalışan MVP Ekranları
@@ -18,7 +18,7 @@
 
 ## Tek cümlelik tez
 
-**Paraşüt'ün veya Logo'nun kopyasını yapmak kazanmaz.** Kazanabilecek girişim, Türkiye'deki e-ticaret satıcılarının pazaryeri mutabakatı, KDV/stopaj, nakit akışı ve mali müşavirle belge trafiği sorununu çözen, AI-native bir **finansal işletim sistemi** kurmalı; ardından tüm KOBİ'lere ve mali müşavir ağlarına genişlemelidir.
+**Klasik bir ön muhasebe yazılımını kopyalamak kazanmaz.** Kazanabilecek girişim, Türkiye'deki e-ticaret satıcılarının pazaryeri mutabakatı, KDV/stopaj, nakit akışı ve mali müşavirle belge trafiği sorununu çözen, AI-native bir **finansal işletim sistemi** kurmalı; ardından tüm KOBİ'lere ve mali müşavir ağlarına genişlemelidir.
 
 Bu dosya, bu tezin pazar, rakip, müşteri, ürün, teknik, finansal ve risk kanıtlarını içerir.
 
@@ -42,7 +42,7 @@ MVP'de çalışan akışlar: pazaryeri siparişleri, komisyon/iade/kargo/stopaj 
 ## Yönetici özeti (5 madde)
 
 1. **Pazar büyük ve zorunlu.** Türkiye'de 3,93 milyon KOBİ var; 1,94 milyon mükellef e-Fatura, 2,31 milyon mükellef e-Arşiv portalı kullanıyor. 2026'da bilanço esasına göre defter tutanlar için tüm faturalar e-Arşiv; 2027'de tüm faturalar e-Arşiv oluyor. Bu, her yıl yeni müşteri kazandıran bir regülasyon dalgası yaratıyor.
-2. **Rekabet konsolide ve güçlü.** Logo 230 bin+ müşteri, 2025'te 135 milyon USD gelir, 2026 ilk yarıda 3,37 milyar TL ciro ve 213 bin e-Servis müşterisi. TeamSystem, 2023'te Mikrogrup'un %53'ünü aldı; Paraşüt, Bizim Hesap, Dia ve Nef aynı çatı altında. Generic bir "ön muhasebe" ürünü bu iki devin fiyat ve dağıtım gücüyle rekabet edemez.
+2. **Rekabet konsolide ve güçlü.** Yerleşik kurumsal ve KOBİ muhasebe oyuncuları geniş müşteri tabanına ve güçlü dağıtım kanallarına sahip. Generic bir "ön muhasebe" ürünü yalnızca fiyat ve dağıtım gücü üzerinden rekabet edemez.
 3. **Kazanılacak boşluk ürünün derinliğinde.** Kullanıcı şikayetleri destek, kesinti, fatura şablonu, e-ticaret entegrasyonu ve şeffaf olmayan yenileme ücretlerinde yoğunlaşıyor. E-ticaret satıcıları ise komisyon, iade, kargo, stopaj ve hakediş mutabakatında ciddi bir çözüm boşluğu yaşıyor. Mali müşavirler belge toplama ve tekrar eden veri girişinden bunalmış durumda.
 4. **Önerilen giriş kapısı:** Pazaryeri satıcısı (yıllık 1-50 milyon TL GMV, ayda 300-20.000 sipariş) için **otomatik mutabakat + e-belge + nakit akışı**; mali müşavir için **ortak çalışma alanı**. MVP 6 ayda üç modülle çıkabilir: e-Fatura/e-Arşiv (entegratör API'si üzerinden), pazaryeri mutabakatı ve mali müşavir portalı. Genel muhasebe, bordro ve kendi entegratör lisansı ilk yıl kapsam dışı.
 5. **İyi bir iş, ama kolay değil.** Baz senaryoda 3. yılda ~5.700 satıcı + ~360 mali müşavir ofisi, ~231 milyon TL ARR ve 24-25. ayda aylık FAVÖK başabaşı öngörülüyor. Bu, 50 milyon TL başlangıç/seed sermayesi, güçlü entegrasyon yönetimi ve disiplinli satış gerektirir. Aksi halde 3.000 müşteride sıkışmış, destek maliyeti yüksek bir niş ürün olma riski var.
@@ -55,7 +55,7 @@ MVP'de çalışan akışlar: pazaryeri siparişleri, komisyon/iade/kargo/stopaj 
 |---|---|---|
 | [`arastirma/00-yonetici-ozeti.md`](arastirma/00-yonetici-ozeti.md) | 2 sayfalık karar özeti, tez, öneri, go/no-go kriterleri | Kurucu, yatırımcı |
 | [`arastirma/01-pazar-ve-mevzuat.md`](arastirma/01-pazar-ve-mevzuat.md) | Pazar büyüklüğü, segmentler, e-Fatura/e-Arşiv/e-Defter takvimi, TAM/SAM/SOM | Kurucu, ürün, hukuk |
-| [`arastirma/02-rakip-analizi.md`](arastirma/02-rakip-analizi.md) | Logo, Paraşüt, TeamSystem, KolayBi, Mükellef, Uyumsoft, Luca, Zirve ve niş oyuncular | Kurucu, ürün, satış |
+| [`arastirma/02-rakip-analizi.md`](arastirma/02-rakip-analizi.md) | Sektör oyuncuları, konumlandırma ve pazar boşlukları | Kurucu, ürün, satış |
 | [`arastirma/03-musteri-sesi-ve-firsatlar.md`](arastirma/03-musteri-sesi-ve-firsatlar.md) | Segment acıları, şikayet temaları, JTBD, fırsat skorlaması, mülakat rehberi | Ürün, müşteri araştırması |
 | [`arastirma/04-urun-stratejisi-ve-mvp.md`](arastirma/04-urun-stratejisi-ve-mvp.md) | ICP, konumlandırma, MVP kapsamı, fiyatlandırma, yol haritası | Ürün, kurucu |
 | [`arastirma/05-teknik-mimari-ve-uyum.md`](arastirma/05-teknik-mimari-ve-uyum.md) | Mimari, entegrasyonlar, veri modeli, AI, KVKK, güvenlik | CTO, mühendislik |

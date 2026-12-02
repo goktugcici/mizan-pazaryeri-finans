@@ -120,7 +120,7 @@ export default async function IntegrationsPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Muhasebe yazılımı" description="Luca, Zirve, Logo, Uyumsoft." />
+          <CardHeader title="Muhasebe yazılımı" description="Mali müşavir muhasebe yazılımlarıyla uyumlu dışa aktarım." />
           <div className="flex items-center justify-between gap-3 p-5">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-purple-50 text-purple-700">
