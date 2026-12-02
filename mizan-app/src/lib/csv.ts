@@ -1,10 +1,20 @@
+function sanitizeCsvCell(value: string): string {
+  const trimmed = value.trimStart();
+  const isNumeric = /^-?\d+(?:[.,]\d+)?$/.test(trimmed);
+  if (!isNumeric && /^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
 export function toCsv(rows: (string | number | null | undefined)[][]) {
   return rows
     .map((row) =>
       row
         .map((cell) => {
-          const value = cell === null || cell === undefined ? "" : String(cell);
-          return `"${value.replace(/"/g, '""')}"`;
+          const raw = cell === null || cell === undefined ? "" : String(cell);
+          const safe = sanitizeCsvCell(raw);
+          return `"${safe.replace(/"/g, '""')}"`;
         })
         .join(";"),
     )

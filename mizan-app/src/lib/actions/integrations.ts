@@ -1,10 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { authorizeAction } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 export async function syncMarketplace(companyId: string, marketplace: string) {
-  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  const session = await authorizeAction(["SELLER_OWNER", "STAFF"]);
+  if (!session) return { ok: false, error: "Yetkisiz erişim." };
+
+  const company = await prisma.company.findFirst({
+    where: { id: companyId, tenantId: session.tenant.id },
+  });
   if (!company) return { ok: false, error: "Şirket bulunamadı." };
 
   await prisma.marketplaceConnection.updateMany({

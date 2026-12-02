@@ -1,10 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { authorizeAction } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { reconcileOrder } from "@/lib/domain/reconciliation";
 
 export async function approveVariance(orderId: string, note?: string) {
+  const session = await authorizeAction(["SELLER_OWNER", "STAFF"]);
+  if (!session) return { ok: false, error: "Yetkisiz erişim." };
+
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: {
@@ -16,7 +20,9 @@ export async function approveVariance(orderId: string, note?: string) {
     },
   });
 
-  if (!order) return { ok: false, error: "Sipariş bulunamadı." };
+  if (!order || order.company.tenantId !== session.tenant.id) {
+    return { ok: false, error: "Sipariş bulunamadı." };
+  }
   if (order.settlementLines.length === 0) {
     return { ok: false, error: "Bu sipariş için hakediş satırı yok." };
   }

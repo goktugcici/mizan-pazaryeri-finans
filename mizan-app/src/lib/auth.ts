@@ -7,7 +7,14 @@ export const SESSION_COOKIE = "mizan_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
 function secretKey() {
-  return new TextEncoder().encode(process.env.AUTH_SECRET ?? "mizan-local-dev-secret-change-me");
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET environment variable must be set in production.");
+    }
+    return new TextEncoder().encode("mizan-local-dev-secret-not-for-production");
+  }
+  return new TextEncoder().encode(secret);
 }
 
 export async function signSession(user: { id: string; role: string; tenantId: string }) {
@@ -49,5 +56,12 @@ export async function requireRole(roles: string[]) {
   if (!roles.includes(session.user.role)) {
     redirect("/dashboard");
   }
+  return session;
+}
+
+export async function authorizeAction(allowedRoles?: string[]) {
+  const session = await getSession();
+  if (!session) return null;
+  if (allowedRoles && !allowedRoles.includes(session.user.role)) return null;
   return session;
 }

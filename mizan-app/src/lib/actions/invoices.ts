@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { authorizeAction } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
 function computeVatKurus(lines: { unitPriceKurus: number; quantity: number; discountKurus: number; vatRate: number }[]) {
@@ -11,13 +12,13 @@ function computeVatKurus(lines: { unitPriceKurus: number; quantity: number; disc
   }, 0);
 }
 
-async function createInvoiceRecord(orderId: string) {
+async function createInvoiceRecord(orderId: string, tenantId: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     include: { orderLines: true, invoice: true, company: true },
   });
 
-  if (!order || order.invoice) return null;
+  if (!order || order.invoice || order.company.tenantId !== tenantId) return null;
 
   const count = await prisma.invoice.count({ where: { companyId: order.companyId } });
   const year = new Date().getFullYear();
@@ -51,7 +52,10 @@ async function createInvoiceRecord(orderId: string) {
 }
 
 export async function createInvoiceForOrder(orderId: string) {
-  const invoice = await createInvoiceRecord(orderId);
+  const session = await authorizeAction(["SELLER_OWNER", "STAFF"]);
+  if (!session) return { ok: false, invoiceId: null, error: "Yetkisiz erişim." };
+
+  const invoice = await createInvoiceRecord(orderId, session.tenant.id);
   revalidatePath("/dashboard");
   revalidatePath("/orders");
   revalidatePath(`/orders/${orderId}`);
@@ -60,15 +64,23 @@ export async function createInvoiceForOrder(orderId: string) {
 }
 
 export async function bulkCreateMissingInvoices(companyId: string) {
+  const session = await authorizeAction(["SELLER_OWNER", "STAFF"]);
+  if (!session) return { ok: false, created: 0, error: "Yetkisiz erişim." };
+
+  const company = await prisma.company.findFirst({
+    where: { id: companyId, tenantId: session.tenant.id },
+  });
+  if (!company) return { ok: false, created: 0, error: "Şirket bulunamadı." };
+
   const orders = await prisma.order.findMany({
-    where: { companyId, invoice: null },
+    where: { companyId },
     select: { id: true },
     orderBy: { orderedAt: "asc" },
   });
 
   let created = 0;
   for (const order of orders) {
-    const invoice = await createInvoiceRecord(order.id);
+    const invoice = await createInvoiceRecord(order.id, session.tenant.id);
     if (invoice) created += 1;
   }
 
